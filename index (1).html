@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onde Tem Cargas</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1d3a;
+    color: white;
+    margin: 0;
+}
+
+header {
+    background: #06142b;
+    padding: 15px;
+    text-align: center;
+}
+
+.container {
+    padding: 15px;
+}
+
+input, select, button {
+    width: 100%;
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    background: #1e90ff;
+    color: white;
+    font-weight: bold;
+}
+
+.card {
+    background: #122a52;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+
+.logo {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.actions button {
+    width: 48%;
+    margin-top: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>🚛 Onde Tem Cargas</h2>
+    <img id="logoPreview" class="logo" src="" alt="Logo">
+    <input type="file" accept="image/*" onchange="carregarLogo(event)">
+</header>
+
+<div class="container">
+
+    <h3>Cadastrar Frete</h3>
+
+    <input type="text" id="responsavel" placeholder="Nome do responsável">
+    
+    <select id="veiculo">
+        <option>Motoboy</option>
+        <option>Carro Pequeno</option>
+        <option>Van</option>
+        <option>Caminhão</option>
+    </select>
+
+    <input type="text" id="origem" placeholder="Local de retirada">
+    <input type="text" id="destino" placeholder="Destino">
+    <input type="date" id="data">
+    <input type="number" id="valor" placeholder="Valor do frete">
+
+    <button onclick="cadastrarFrete()">Cadastrar Frete</button>
+
+    <h3>Fretes Disponíveis</h3>
+    <div id="listaFretes"></div>
+
+</div>
+
+<script>
+
+let fretes = JSON.parse(localStorage.getItem("fretes")) || [];
+
+function salvar() {
+    localStorage.setItem("fretes", JSON.stringify(fretes));
+}
+
+function carregarLogo(event) {
+    const file = event.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function() {
+        localStorage.setItem("logo", reader.result);
+        document.getElementById("logoPreview").src = reader.result;
+    };
+
+    if (file) reader.readAsDataURL(file);
+}
+
+window.onload = function() {
+    const logo = localStorage.getItem("logo");
+    if (logo) document.getElementById("logoPreview").src = logo;
+    renderizar();
+};
+
+function cadastrarFrete() {
+    const frete = {
+        responsavel: document.getElementById("responsavel").value,
+        veiculo: document.getElementById("veiculo").value,
+        origem: document.getElementById("origem").value,
+        destino: document.getElementById("destino").value,
+        data: document.getElementById("data").value,
+        valor: document.getElementById("valor").value
+    };
+
+    fretes.push(frete);
+    salvar();
+    renderizar();
+}
+
+function excluirFrete(index) {
+    fretes.splice(index, 1);
+    salvar();
+    renderizar();
+}
+
+function compartilharFrete(frete) {
+    const texto = 
+`🚛 FRETE DISPONÍVEL
+Responsável: ${frete.responsavel}
+Veículo: ${frete.veiculo}
+Origem: ${frete.origem}
+Destino: ${frete.destino}
+Data: ${frete.data}
+Valor: R$ ${frete.valor}`;
+
+    const url = "https://wa.me/?text=" + encodeURIComponent(texto);
+    window.open(url, "_blank");
+}
+
+function renderizar() {
+    const lista = document.getElementById("listaFretes");
+    lista.innerHTML = "";
+
+    fretes.forEach((frete, index) => {
+        lista.innerHTML += `
+        <div class="card">
+            <b>${frete.origem} → ${frete.destino}</b><br>
+            👤 ${frete.responsavel}<br>
+            🚚 ${frete.veiculo}<br>
+            📅 ${frete.data}<br>
+            💰 R$ ${frete.valor}
+
+            <div class="actions">
+                <button onclick='compartilharFrete(${JSON.stringify(frete)})'>Compartilhar</button>
+                <button onclick='excluirFrete(${index})'>Excluir</button>
+            </div>
+        </div>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>
